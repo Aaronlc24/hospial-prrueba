@@ -1,10 +1,278 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8">
+    <title>Gestión de Pacientes - Hospital</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Estilos separados -->
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-$END$
+<div class="app">
+    <header>
+        <div class="logo">
+            <div class="logo-badge">H</div>
+            <div class="logo-text">
+                <h1>Panel de Pacientes</h1>
+                <p>API REST · Jakarta · MySQL (Docker)</p>
+            </div>
+        </div>
+        <div class="tags">
+            <div class="tag">
+                <span class="tag-dot"></span> Online
+            </div>
+            <div class="tag">
+                CRUD Completo
+            </div>
+        </div>
+    </header>
+
+    <div class="tabs">
+        <button class="tab active" data-tab="listado">
+            <span class="icon">📋</span> Listar & Buscar
+        </button>
+        <button class="tab" data-tab="gestion">
+            <span class="icon">➕</span> Crear & Editar
+        </button>
+        <button class="tab" data-tab="estado">
+            <span class="icon">⚙️</span> Estado & Eliminar
+        </button>
+    </div>
+
+    <div class="layout">
+        <!-- PANEL IZQUIERDO: LISTADO -->
+        <section class="panel" id="panel-listado">
+            <div class="panel-header">
+                <div>
+                    <h2>Pacientes</h2>
+                    <small>Listado general y consulta por ID</small>
+                </div>
+                <button class="btn" id="btn-cargar">
+                    🔄 Actualizar listado
+                </button>
+            </div>
+
+            <div class="card-form" style="margin-bottom: 8px;">
+                <div class="grid-3">
+                    <div>
+                        <label for="buscar-id">Buscar paciente por ID</label>
+                        <input type="number" id="buscar-id" placeholder="Ej: 1">
+                    </div>
+                    <div class="form-row" style="justify-content:flex-start; align-items:flex-end;">
+                        <button class="btn-ghost btn" id="btn-buscar-id">Buscar</button>
+                    </div>
+                    <div style="display:flex; align-items:flex-end; justify-content:flex-end;">
+                        <span class="badge" id="badge-total">0 pacientes</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre completo</th>
+                        <th>Cédula</th>
+                        <th>Correo</th>
+                        <th>Edad</th>
+                        <th>Teléfono</th>
+                        <th>Activo</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tabla-body">
+                    <!-- se llena por JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="status-bar">
+                <span class="small">Base URL: <code id="base-url-label"></code></span>
+                <span id="status-listado" class="status-msg"></span>
+            </div>
+        </section>
+
+        <!-- PANEL DERECHO -->
+        <section class="panel">
+            <!-- TAB GESTIÓN -->
+            <div id="panel-gestion" class="tab-content" style="display:none;">
+                <div class="panel-header">
+                    <div>
+                        <h2>Crear / Editar paciente</h2>
+                        <small>Registrar nuevos pacientes o actualizar datos</small>
+                    </div>
+                </div>
+
+                <div class="forms">
+                    <!-- CREAR -->
+                    <div class="card-form">
+                        <h3>➕ Crear paciente</h3>
+
+                        <div class="grid-2">
+                            <div>
+                                <label>Nombre</label>
+                                <input type="text" id="crear-nombre">
+                            </div>
+                            <div>
+                                <label>Apellido</label>
+                                <input type="text" id="crear-apellido">
+                            </div>
+                            <div>
+                                <label>Cédula</label>
+                                <input type="text" id="crear-cedula">
+                            </div>
+                            <div>
+                                <label>Correo</label>
+                                <input type="email" id="crear-correo">
+                            </div>
+                            <div>
+                                <label>Dirección</label>
+                                <input type="text" id="crear-direccion">
+                            </div>
+                            <div>
+                                <label>Teléfono</label>
+                                <input type="text" id="crear-telefono">
+                            </div>
+                            <div>
+                                <label>Edad</label>
+                                <input type="number" id="crear-edad" min="0">
+                            </div>
+                            <div>
+                                <label>Activo</label>
+                                <select id="crear-activo">
+                                    <option value="true">Sí</option>
+                                    <option value="false">No</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <button class="btn" id="btn-crear">Guardar paciente</button>
+                        </div>
+                    </div>
+
+                    <!-- EDITAR -->
+                    <div class="card-form">
+                        <h3>✏️ Actualizar paciente</h3>
+
+                        <div class="grid-3">
+                            <div>
+                                <label>ID paciente</label>
+                                <input type="number" id="editar-id" min="1">
+                            </div>
+                            <div class="form-row" style="justify-content:flex-start;align-items:flex-end;">
+                                <button class="btn-ghost btn" id="btn-cargar-editar">Cargar datos</button>
+                            </div>
+                        </div>
+
+                        <p class="small" style="margin-top:4px;">Primero escribe el ID y presiona “Cargar datos”.</p>
+
+                        <div class="grid-2" style="margin-top:6px;">
+                            <div>
+                                <label>Nombre</label>
+                                <input type="text" id="editar-nombre">
+                            </div>
+                            <div>
+                                <label>Apellido</label>
+                                <input type="text" id="editar-apellido">
+                            </div>
+                            <div>
+                                <label>Cédula</label>
+                                <input type="text" id="editar-cedula">
+                            </div>
+                            <div>
+                                <label>Correo</label>
+                                <input type="email" id="editar-correo">
+                            </div>
+                            <div>
+                                <label>Dirección</label>
+                                <input type="text" id="editar-direccion">
+                            </div>
+                            <div>
+                                <label>Teléfono</label>
+                                <input type="text" id="editar-telefono">
+                            </div>
+                            <div>
+                                <label>Edad</label>
+                                <input type="number" id="editar-edad">
+                            </div>
+                            <div>
+                                <label>Activo</label>
+                                <select id="editar-activo">
+                                    <option value="true">Sí</option>
+                                    <option value="false">No</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <button class="btn" id="btn-actualizar">Actualizar paciente</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="status-bar">
+                    <span></span>
+                    <span id="status-gestion" class="status-msg"></span>
+                </div>
+            </div>
+
+            <!-- TAB ESTADO -->
+            <div id="panel-estado" class="tab-content" style="display:none;">
+                <div class="panel-header">
+                    <div>
+                        <h2>Estado & Eliminación</h2>
+                        <small>Activar, desactivar o eliminar paciente</small>
+                    </div>
+                </div>
+
+                <div class="forms">
+                    <div class="card-form">
+                        <h3>⚙️ Cambiar estado de paciente</h3>
+
+                        <div class="grid-3">
+                            <div>
+                                <label>ID paciente</label>
+                                <input type="number" id="estado-id">
+                            </div>
+                            <div>
+                                <label>Nuevo estado</label>
+                                <select id="estado-activo">
+                                    <option value="true">Activo</option>
+                                    <option value="false">Inactivo</option>
+                                </select>
+                            </div>
+                            <div class="form-row" style="justify-content:flex-start;align-items:flex-end;">
+                                <button class="btn" id="btn-cambiar-estado">Aplicar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-form">
+                        <h3>🗑 Eliminar (baja lógica)</h3>
+                        <div class="grid-3">
+                            <div>
+                                <label>ID paciente</label>
+                                <input type="number" id="eliminar-id">
+                            </div>
+                            <div class="form-row" style="justify-content:flex-start;align-items:flex-end;">
+                                <button class="btn-danger btn" id="btn-eliminar">Marcar como inactivo</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="status-bar">
+                    <span></span>
+                    <span id="status-estado" class="status-msg"></span>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- JavaScript separado -->
+<script src="js/app.js"></script>
 </body>
 </html>
