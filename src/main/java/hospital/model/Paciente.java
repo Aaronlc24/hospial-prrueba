@@ -27,7 +27,7 @@ public class Paciente {
     }
     public String getNombre() {
         return nombre;
-}
+    }
     public void setNombre(String nombre) {
         this.nombre = nombre;
     }
@@ -74,4 +74,3 @@ public class Paciente {
         this.activo = activo;
     }
 }
-

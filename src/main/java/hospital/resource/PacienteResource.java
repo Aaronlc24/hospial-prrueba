@@ -1,9 +1,3 @@
-/*
-Autor: Aaron Lopez
-Fecha: 06-12-2025
-Version: 1.0
-Descripción: clase recurso REST para manejar las operaciones CRUD de Paciente
-*/
 package hospital.resource;
 
 import hospital.dao.PacienteDao;
@@ -56,6 +50,20 @@ public class PacienteResource {
     @POST
     public Response create(Paciente p, @Context UriInfo uriInfo) throws Exception {
 
+        // Validación del nombre: solo debe contener letras
+        if (!p.getNombre().matches("[A-Za-z]+") || !p.getApellido().matches("[A-Za-z]+")) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("El nombre y el apellido solo deben contener letras.")
+                    .build();
+        }
+
+        // Validación de la cédula: debe ser numérica y tener máximo 11 dígitos
+        if (p.getCedula().length() > 11 || !p.getCedula().matches("\\d+")) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("La cédula debe ser un número con un máximo de 11 dígitos y solo números.")
+                    .build();
+        }
+
         // si no envían activo, por defecto true
         if (p.getActivo() == null) {
             p.setActivo(true);
@@ -78,6 +86,20 @@ public class PacienteResource {
     @Path("/{id}")
     public Response update(@PathParam("id") Integer id, Paciente p) throws Exception {
 
+        // Validación del nombre: solo debe contener letras
+        if (!p.getNombre().matches("[A-Za-z]+") || !p.getApellido().matches("[A-Za-z]+")) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("El nombre y el apellido solo deben contener letras.")
+                    .build();
+        }
+
+        // Validación de la cédula: debe ser numérica y tener máximo 11 dígitos
+        if (p.getCedula().length() > 11 || !p.getCedula().matches("\\d+")) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("La cédula debe ser un número con un máximo de 11 dígitos y solo números.")
+                    .build();
+        }
+
         Paciente existente = dao.findById(id);
         if (existente == null) {
             return Response.status(Response.Status.NOT_FOUND)
@@ -85,9 +107,7 @@ public class PacienteResource {
                     .build();
         }
 
-        // aseguramos el id
         p.setId(id);
-
         dao.update(id, p);
 
         return Response.ok().entity("Paciente actualizado correctamente").build();
@@ -132,7 +152,6 @@ public class PacienteResource {
                     .build();
         }
 
-        // Llamamos al método delete en el DAO para eliminar al paciente
         dao.delete(id);  // Eliminar físicamente al paciente de la base de datos
 
         return Response.ok().entity("Paciente eliminado correctamente").build();
